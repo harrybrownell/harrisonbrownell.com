@@ -274,7 +274,7 @@ def build():
 </section>"""
     write("about/index.html", page("Harrison Brownell | About", about, "../", "about"))
     if not PREVIEW:
-        write("CNAME", "www.harrisonbrownell.com\n")
+        # Add a CNAME file containing www.harrisonbrownell.com when switching the domain over.
         write(".nojekyll", "")
     else:
         import shutil
