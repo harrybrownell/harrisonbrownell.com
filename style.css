@@ -1,0 +1,182 @@
+/* Harrison Brownell — portfolio (black) */
+:root {
+  --bg: #000;
+  --fg: #f2f2f2;
+  --muted: #8a8a8a;
+  --line: #1c1c1c;
+  --radius: 10px;
+  --max: 1200px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Montserrat, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+img, video, iframe { display: block; max-width: 100%; }
+
+/* Nav */
+.nav {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 28px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-decoration: none;
+  color: #fff;
+  line-height: 1.1;
+}
+.nav-links { display: flex; gap: 36px; }
+.nav-link {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted);
+  transition: color .3s;
+}
+.nav-link:hover, .nav-link.is-active { color: #fff; font-weight: 600; }
+
+/* Home grid */
+.grid {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 20px 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 5;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #111;
+}
+.tile-img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.tile-overlay {
+  position: absolute; inset: 0;
+  padding: 20px;
+  background: linear-gradient(151deg, rgba(0,0,0,.8), rgba(0,0,0,0) 35%, rgba(0,0,0,0) 69%, rgba(0,0,0,.82));
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.tile:hover .tile-overlay, .tile:focus-visible .tile-overlay { opacity: 1; }
+.tile:hover .tile-img { transform: scale(1.03); }
+.tile-title {
+  color: #fff;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  max-width: 85%;
+}
+.tile-logo { position: absolute; right: 20px; bottom: 20px; width: 60px; height: auto; }
+
+/* Project pages */
+.project {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 10px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.hero-logo { display: flex; justify-content: center; padding: 10px 0; }
+.hero-logo img { max-height: 220px; max-width: 80%; width: auto; object-fit: contain; }
+.copy { text-align: center; color: #d6d6d6; font-weight: 400; }
+.copy strong { color: #fff; font-weight: 700; }
+.copy a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.embed { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0d0d0d; border-radius: var(--radius); overflow: hidden; }
+.embed.tall { aspect-ratio: 9 / 16; }
+.embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.embed-free iframe { width: 100%; border: 0; border-radius: var(--radius); }
+.vgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius: var(--radius); }
+
+/* Masonry galleries */
+.masonry { columns: 2; column-gap: 16px; }
+.masonry > * { break-inside: avoid; margin-bottom: 16px; width: 100%; border-radius: var(--radius); }
+.masonry.social { columns: 3; }
+.masonry img, figure.single img { cursor: zoom-in; }
+.post { position: relative; background: #0d0d0d; overflow: hidden; }
+.post iframe { width: 100%; height: 600px; border: 0; }
+.post.ig iframe { height: 560px; }
+
+/* About */
+.about {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 80px 20px 60px;
+  text-align: center;
+}
+.about-hero { padding: 60px 0 80px; }
+.about h1, .about h2 { font-weight: 400; color: #fff; line-height: 1.2; }
+.about h1 { font-size: 44px; margin-bottom: 18px; }
+.about h2 { font-size: 30px; margin-bottom: 14px; }
+.about-block { padding: 40px 0; border-top: 1px solid var(--line); }
+.about .copy { font-size: 14px; }
+
+/* Footer */
+.footer {
+  max-width: var(--max);
+  margin: 40px auto 0;
+  padding: 40px 20px 50px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.footer a { text-decoration: none; color: var(--muted); transition: color .4s; }
+.footer a:hover { color: #fff; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .masonry.social, .vgrid { grid-template-columns: repeat(2, 1fr); columns: 2; }
+}
+@media (max-width: 600px) {
+  .nav { padding: 20px 16px; }
+  .brand { font-size: 20px; }
+  .nav-links { gap: 18px; }
+  .grid { grid-template-columns: 1fr; padding: 0 16px 16px; gap: 16px; }
+  .tile { aspect-ratio: 4 / 5; }
+  .tile-overlay { opacity: 1; }
+  .masonry, .masonry.social { columns: 1; }
+  .vgrid { grid-template-columns: 1fr 1fr; }
+  .about h1 { font-size: 34px; }
+  .footer { flex-direction: column; align-items: flex-start; }
+}
+
+/* Links that stand in for embeds (Claude preview only) */
+.ext { display: flex; align-items: center; justify-content: center; text-decoration: none; background: #0d0d0d; border: 1px solid #222; border-radius: var(--radius); color: #fff; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; transition: background .3s; }
+.ext:hover { background: #1a1a1a; }
+.embed.ext.short { aspect-ratio: auto; height: 120px; }
+.post.ext { aspect-ratio: 4 / 5; }
+/* Maroon logos turned white so they read on black */
+.hero-logo.knockout img { filter: brightness(0) invert(1); }
+.ext.has-thumb { position: relative; overflow: hidden; border: 0; }
+.ext.has-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease, opacity .3s; opacity: .85; }
+.ext.has-thumb:hover img { transform: scale(1.03); opacity: 1; }
+.ext span { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); }
+.ext span b { font-size: 11px; }
