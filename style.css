@@ -180,3 +180,104 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
 .ext.has-thumb:hover img { transform: scale(1.03); opacity: 1; }
 .ext span { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); }
 .ext span b { font-size: 11px; }
+
+/* ---------- List view: variable type that swells on hover ----------
+   Google Sans Flex has a weight axis (1–1000) and a width axis (25–151%).
+   Resting rows are hairline + condensed + dim; the hovered row animates to
+   heavier + wider + white, grows a little taller and plays its clip behind
+   the title. Titles always stay on one line. */
+.list {
+  max-width: var(--max);
+  margin: 12px auto 0;
+  padding: 0 20px 20px;
+  --rest-size: clamp(34px, 6vw, 88px); /* site.js fine-tunes this */
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  /* min-height (not the text) sets every row's height, so one row growing and
+     another shrinking always cancel out and the list never changes height */
+  min-height: calc(var(--rest-size) * .9 + 28px);
+  padding: 14px 0;
+  border-bottom: 1px solid #1a1a1a;
+  overflow: hidden;
+  text-decoration: none;
+  color: #4a4a4a;
+  isolation: isolate;
+  transition: min-height 1.4s cubic-bezier(.2,.8,.2,1), color 1s ease, padding 1.4s cubic-bezier(.2,.8,.2,1);
+}
+.row-title {
+  position: relative;
+  z-index: 2;
+  white-space: nowrap;
+  font-family: "Google Sans Flex", Montserrat, sans-serif;
+  font-size: var(--rest-size);
+  line-height: .9;
+  text-transform: uppercase;
+  font-weight: 130;
+  font-stretch: 25%;
+  font-variation-settings: "wght" 130, "wdth" 25;
+  transition: font-size 1.4s cubic-bezier(.2,.8,.2,1), font-variation-settings 1.4s cubic-bezier(.2,.8,.2,1);
+}
+.row-meta {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #4a4a4a;
+  text-align: right;
+  transition: color 1s ease;
+}
+.row:first-child { border-top: 1px solid #1a1a1a; }
+/* The clip behind the title */
+.row-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.2s ease, transform 2.4s cubic-bezier(.2,.8,.2,1);
+}
+.row-media img, .row-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.row-media::after { /* keeps white type readable over any footage */
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.65), rgba(0,0,0,.15) 55%, rgba(0,0,0,.45));
+}
+
+/* The active row: chosen by cursor position on desktop (see site.js),
+   or the row centred on screen on phones */
+.row.is-active {
+  color: #fff;
+  min-height: clamp(150px, 18vw, 260px);
+  padding: 20px 24px;
+}
+.row.is-active .row-title {
+  font-size: calc(var(--rest-size) * 1.3);
+  font-variation-settings: "wght" 800, "wdth" 70;
+}
+.row.is-active .row-meta { color: #fff; }
+.row.is-active .row-media { opacity: 1; transform: scale(1); }
+
+@media (max-width: 700px) {
+  .list { --rest-size: clamp(30px, 10vw, 56px); }
+  .row-meta { display: none; }
+  .row { padding: 10px 0; min-height: calc(var(--rest-size) * .9 + 20px); }
+  .row.is-active { min-height: var(--open-h, 40vw); padding: 12px 14px; }
+}
+/* Phones: the list pins while scrolling steps through it (see site.js) */
+.list-wrap { position: relative; }
+.list.is-pinned { position: sticky; top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .row, .row-title, .row-media, .row-meta { transition: none; }
+}

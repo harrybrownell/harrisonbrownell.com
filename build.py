@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the static portfolio site into ./site (GitHub Pages ready)."""
-import os, html, json
+import os, html, json, re
 
 CDN = "https://cdn.prod.website-files.com/6554e68b87d9f03d58021991/"
 import sys, urllib.parse
@@ -171,12 +171,32 @@ PROJECTS = [
   ]),
 ]
 
+# Shorter titles for the List view, where the hovered title gets very large
+LIST_NAMES = {"creamycoconut": "Creamy Coconut", "worldsfastestcan": "World's Fastest Can"}
+
+# Shown in the List view on the Work page: (client, discipline[, clip])
+# The optional third item is a wide clip that plays behind the title on hover,
+# e.g. "assets/list/jingle.mp4". Without it, the project's grid GIF is used.
+META = {
+    "dr-pepper-jingle": ("Dr Pepper", "Social / Broadcast"),
+    "fansville-season-9": ("Dr Pepper", "Broadcast"),
+    "canada-dry-dry-time-is-my-time": ("Canada Dry", "Broadcast"),
+    "fansville8": ("Dr Pepper", "Broadcast"),
+    "dr-pepper-social": ("Dr Pepper", "Social"),
+    "fansville7": ("Dr Pepper", "Broadcast"),
+    "fansville": ("Dr Pepper", "Broadcast"),
+    "motiongraphics": ("Personal", "3D / Motion"),
+    "soundsofsucculence": ("Dr Pepper", "Product / Music"),
+    "creamycoconut": ("Dr Pepper", "Social"),
+    "fanicures": ("Dr Pepper", "Product / Experiential"),
+    "worldsfastestcan": ("Dr Pepper", "Experiential / NASCAR"),
+}
+
 FOOTER_LINKS = [("Fansville", "fansville"), ("Fanicures", "fanicures"), ("Dr Pepper Social", "dr-pepper-social"),
                 ("Fastest Can", "worldsfastestcan"), ("Mograph", "motiongraphics"), ("Canada Dry", "canada-dry-dry-time-is-my-time")]
 
 def page(title, body, root, active, desc="Advertising Art Director based in Los Angeles, California. Comedy, Broadcast, Social."):
     nav = lambda key, label, href: f'<a href="{href}" class="nav-link{" is-active" if active == key else ""}">{label}</a>'
-    flinks = "".join(f'<a href="{root}work/{s}/">{l}</a>' for l, s in FOOTER_LINKS)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -188,7 +208,7 @@ def page(title, body, root, active, desc="Advertising Art Director based in Los 
 <meta property="og:image" content="{CDN}67ae58df7c6cb8b3ebc972f4_OPEN%20GRAPH%20iamge.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght@25..151,1..1000&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
@@ -201,7 +221,6 @@ def page(title, body, root, active, desc="Advertising Art Director based in Los 
 </main>
 <footer class="footer">
   <a href="{root}" class="footer-home">Harrisonbrownell.com</a>
-  <div class="footer-links">{flinks}</div>
 </footer>
 <script src="{root}site.js" defer></script>
 </body>
@@ -245,7 +264,22 @@ def build():
     <img class="tile-img" src="{CDN}{p["tile_img"]}" alt="{html.escape(p["title"])}" loading="lazy">
     <div class="tile-overlay"><div class="tile-title">{p["tile"]}</div><img class="tile-logo" src="{TILE_LOGO[p["tile_logo"]]}" alt=""></div>
   </a>''')
-    home = '<section class="grid">\n' + "\n".join(tiles) + "\n</section>"
+    rows = []
+    for p in PROJECTS:
+        client, disc = META.get(p["slug"], ("", ""))[:2]
+        name = html.escape(LIST_NAMES.get(p["slug"]) or re.sub(r"<br\s*/?>", " ", p["tile"]).replace("&quot;", '"'), quote=False)
+        media = META.get(p["slug"], ("", "", None))[2] if len(META.get(p["slug"], ())) > 2 else None
+        src = media or (CDN + p["tile_img"])
+        if src.endswith((".mp4", ".webm")):
+            layer = f'<video src="{src}" muted loop playsinline preload="metadata"></video>'
+        else:
+            layer = f'<img src="{src}" alt="" loading="lazy">'
+        rows.append(f'''  <a class="row" href="work/{p["slug"]}/">
+    <span class="row-media">{layer}</span>
+    <span class="row-title">{name}</span>
+    <span class="row-meta"><span>{client}</span><span>{disc}</span></span>
+  </a>''')
+    home = '<section class="list">\n' + "\n".join(rows) + "\n</section>"
     write("index.html", page("Harrison Brownell | Art Director", home, "", "work"))
 
     for p in PROJECTS:
@@ -274,7 +308,7 @@ def build():
 </section>"""
     write("about/index.html", page("Harrison Brownell | About", about, "../", "about"))
     if not PREVIEW:
-        # Add a CNAME file containing www.harrisonbrownell.com when switching the domain over.
+        # GitHub manages the CNAME file once a custom domain is set in Settings > Pages.
         write(".nojekyll", "")
     else:
         import shutil
