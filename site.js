@@ -52,7 +52,21 @@ document.addEventListener('click', (e) => {
   // Clips keep playing while they fade out, and pause once they're invisible
   const FADE_MS = 1300; // a touch longer than the .row-media opacity fade
   const play = (row, on) => {
-    const v = row.querySelector('video');
+    const clips = row.querySelectorAll('video.clip');
+    if (clips.length > 1 && on) {
+      // Rows with several clips play the next one each time they open
+      const now = row.querySelector('video.clip.on');
+      if (row._opened) {
+        const i = [...clips].indexOf(now);
+        now.pause(); now.classList.remove('on');
+        const nxt = clips[(i + 1) % clips.length];
+        nxt.classList.add('on'); nxt.currentTime = 0;
+      }
+      row._opened = true;
+      const next = clips[([...clips].indexOf(row.querySelector('video.clip.on')) + 1) % clips.length];
+      next.preload = 'auto';                       // get the following clip ready
+    }
+    const v = row.querySelector('video.clip.on') || row.querySelector('video');
     if (!v) return;
     clearTimeout(v._pauseTimer);
     if (on) { const p = v.play(); if (p) p.catch(() => {}); }
@@ -80,9 +94,27 @@ document.addEventListener('click', (e) => {
       if (c >= 0 && f > c - 0.2 && f < c + 1.2) return;
       activate(rows[Math.max(0, Math.min(rows.length - 1, Math.floor(f)))]);
     };
-    list.addEventListener('pointermove', pickFromPointer);
-    list.addEventListener('pointerenter', pickFromPointer);
-    list.addEventListener('pointerleave', () => activate(null));
+    // When nobody's hovering, the list slowly plays through every project on
+    // its own (Fansville first, then down the list). Hovering takes over; one
+    // second after the cursor leaves, it starts again from Fansville.
+    const STEP_MS = 2500, RESUME_MS = 1000;
+    let cycleTimer = 0, cycleAt = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = () => {
+      if (!document.hidden) { activate(rows[cycleAt]); cycleAt = (cycleAt + 1) % rows.length; }
+      cycleTimer = setTimeout(step, STEP_MS);
+    };
+    const startCycle = (delay) => {
+      clearTimeout(cycleTimer); cycleAt = 0;
+      if (calm) { cycleTimer = setTimeout(() => activate(rows[0]), delay); return; }   // reduced motion: just open the first one
+      cycleTimer = setTimeout(step, delay);
+    };
+    const stopCycle = () => clearTimeout(cycleTimer);
+    list.addEventListener('pointermove', (e) => { stopCycle(); pickFromPointer(e); });
+    list.addEventListener('pointerenter', (e) => { stopCycle(); pickFromPointer(e); });
+    list.addEventListener('pointerleave', () => { activate(null); startCycle(RESUME_MS); });
+    list._startCycle = startCycle; list._stopCycle = stopCycle;
+    startCycle(0);
     // A click anywhere in the list opens the active project
     list.addEventListener('click', (e) => {
       if (!current || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -92,7 +124,12 @@ document.addEventListener('click', (e) => {
   }
   // Keyboard users: tabbing to a row opens it
   rows.forEach(row => row.addEventListener('focus', () => activate(row)));
-  list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget)) activate(null); });
+  list.addEventListener('focusin', () => { if (list._stopCycle) list._stopCycle(); });
+  list.addEventListener('focusout', (e) => {
+    if (list.contains(e.relatedTarget)) return;
+    activate(null);
+    if (list._startCycle && !list.matches(':hover')) list._startCycle(1000);
+  });
 
   // Phones/tablets have no hover, so scrolling drives the list instead. The
   // list is sized to fit the screen and pins in place; scrolling steps through

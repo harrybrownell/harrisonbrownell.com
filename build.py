@@ -167,7 +167,9 @@ REDIRECTS = {"fansville-season-9": "fansville/#season-9", "fansville8": "fansvil
 # Wide clips that play behind each title in the list. Without one, the project's GIF is used.
 LIST_CLIPS = {
     "dr-pepper-jingle": "assets/list/jingle-romeo.mp4",
-    "fansville": "assets/list/fansville9.mp4",
+    # a list rotates: each time the row opens it plays the next clip
+    "fansville": ["assets/list/fansville9.mp4", "assets/list/fansville8.mp4",
+                  "assets/list/fansville7.mp4", "assets/list/fansville6.mp4"],
     "canada-dry-dry-time-is-my-time": "assets/list/drytime.mp4",
     "fanicures": "assets/list/fanicures.mp4",
 }
@@ -242,7 +244,10 @@ def build():
     for p in PROJECTS:
         name = html.escape(p["name"], quote=False)
         src = LIST_CLIPS.get(p["slug"]) or (CDN + p["tile_img"])
-        if src.endswith((".mp4", ".webm")):
+        if isinstance(src, list):
+            layer = "".join(f'<video class="clip{" on" if k == 0 else ""}" src="{c}" muted loop playsinline preload="{"auto" if k == 0 else "none"}"></video>'
+                            for k, c in enumerate(src))
+        elif src.endswith((".mp4", ".webm")):
             layer = f'<video src="{src}" muted loop playsinline preload="auto"></video>'
         else:
             layer = f'<img src="{src}" alt="" loading="lazy">'
