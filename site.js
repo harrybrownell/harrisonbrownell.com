@@ -58,13 +58,17 @@ document.addEventListener('click', (e) => {
       const now = row.querySelector('video.clip.on');
       if (row._opened) {
         const i = [...clips].indexOf(now);
-        now.pause(); now.classList.remove('on');
         const nxt = clips[(i + 1) % clips.length];
-        nxt.classList.add('on'); nxt.currentTime = 0;
+        // Only switch once the next clip has frames to show, so the row is never
+        // black; if it isn't ready yet, the current clip plays again this time
+        if (nxt.readyState >= 2) {
+          now.pause(); now.classList.remove('on');
+          nxt.classList.add('on'); nxt.currentTime = 0;
+        } else if (nxt.preload !== 'auto') { nxt.preload = 'auto'; nxt.load(); }
       }
       row._opened = true;
       const next = clips[([...clips].indexOf(row.querySelector('video.clip.on')) + 1) % clips.length];
-      next.preload = 'auto';                       // get the following clip ready
+      if (next.preload !== 'auto') { next.preload = 'auto'; if (next.readyState === 0) next.load(); } // get the following clip ready
     }
     const v = row.querySelector('video.clip.on') || row.querySelector('video');
     if (!v) return;
@@ -95,9 +99,9 @@ document.addEventListener('click', (e) => {
       activate(rows[Math.max(0, Math.min(rows.length - 1, Math.floor(f)))]);
     };
     // When nobody's hovering, the list slowly plays through every project on
-    // its own (Fansville first, then down the list). Hovering takes over; one
-    // second after the cursor leaves, it starts again from Fansville.
-    const STEP_MS = 2500, RESUME_MS = 1000;
+    // its own (Fansville first, then down the list). Hovering takes over; as soon
+    // as the cursor leaves, it jumps back to Fansville and carries on from there.
+    const STEP_MS = 3000;
     let cycleTimer = 0, cycleAt = 0;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = () => {
@@ -112,7 +116,7 @@ document.addEventListener('click', (e) => {
     const stopCycle = () => clearTimeout(cycleTimer);
     list.addEventListener('pointermove', (e) => { stopCycle(); pickFromPointer(e); });
     list.addEventListener('pointerenter', (e) => { stopCycle(); pickFromPointer(e); });
-    list.addEventListener('pointerleave', () => { activate(null); startCycle(RESUME_MS); });
+    list.addEventListener('pointerleave', () => startCycle(0));
     list._startCycle = startCycle; list._stopCycle = stopCycle;
     startCycle(0);
     // A click anywhere in the list opens the active project
@@ -128,7 +132,7 @@ document.addEventListener('click', (e) => {
   list.addEventListener('focusout', (e) => {
     if (list.contains(e.relatedTarget)) return;
     activate(null);
-    if (list._startCycle && !list.matches(':hover')) list._startCycle(1000);
+    if (list._startCycle && !list.matches(':hover')) list._startCycle(0);
   });
 
   // Phones/tablets have no hover, so scrolling drives the list instead. The
