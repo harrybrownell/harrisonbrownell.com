@@ -134,3 +134,29 @@ document.addEventListener('click', (e) => {
   if (document.fonts) document.fonts.ready.then(layout);
   pick();
 })();
+
+// ----- Name in the header: flips through display faces while hovered -----
+(() => {
+  const name = document.querySelector('.brand-name');
+  if (!name || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const FACES = 5;          // matches the data-face rules in style.css
+  const SPEED = 90;         // ms per face
+  // Lock the box to its normal width so wider/narrower faces don't shift the nav
+  const lock = () => { name.style.width = ''; name.style.width = name.getBoundingClientRect().width + 'px'; };
+  if (document.fonts) document.fonts.ready.then(lock); else lock();
+  addEventListener('resize', lock);
+  // Load the faces up front so the first hover doesn't flash
+  if (document.fonts) ['UnifrakturMaguntia', 'Uncial Antiqua', 'New Rocker', 'Kablammo', 'Palette Mosaic']
+    .forEach(f => document.fonts.load(`36px "${f}"`, 'HARRISON BROWNELL').catch(() => {}));
+  let timer = 0, i = 0;
+  const start = () => {
+    if (timer) return;
+    timer = setInterval(() => { i = i % FACES + 1; name.dataset.face = i; }, SPEED);
+  };
+  const stop = () => { clearInterval(timer); timer = 0; i = 0; delete name.dataset.face; };
+  const brand = name.closest('.brand');
+  brand.addEventListener('mouseenter', start);
+  brand.addEventListener('mouseleave', stop);
+  brand.addEventListener('focus', start);
+  brand.addEventListener('blur', stop);
+})();
