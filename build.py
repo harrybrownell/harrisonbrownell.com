@@ -166,7 +166,7 @@ REDIRECTS = {"fansville-season-9": "fansville/#season-9", "fansville8": "fansvil
 
 # Wide clips that play behind each title in the list. Without one, the project's GIF is used.
 LIST_CLIPS = {
-    "dr-pepper-jingle": "assets/list/jingle-can.mp4",
+    "dr-pepper-jingle": "assets/list/jingle-romeo.mp4",
     "fansville": "assets/list/fansville9.mp4",
     "canada-dry-dry-time-is-my-time": "assets/list/drytime.mp4",
     "fanicures": "assets/list/fanicures.mp4",
@@ -186,12 +186,11 @@ def page(title, body, root, active, desc="Advertising Art Director based in Los 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:slnt,wdth,wght@-10..0,25..151,1..1000&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Kablammo&family=New+Rocker&family=Palette+Mosaic&family=Uncial+Antiqua&family=UnifrakturMaguntia&text=HARISONBWEL&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}style.css">
 </head>
 <body{f' class="{body_class}"' if body_class else ""}>
 <header class="nav">
-  <a href="{root}" class="brand"><span class="brand-name">HARRISON BROWNELL</span><span class="brand-sub">Senior Art Director @ 72andSunny</span></a>
+  <a href="{root}" class="brand"><span class="brand-name" aria-label="Harrison Brownell"><span class="ch" aria-hidden="true">H</span><span class="ch" aria-hidden="true">A</span><span class="ch" aria-hidden="true">R</span><span class="ch" aria-hidden="true">R</span><span class="ch" aria-hidden="true">I</span><span class="ch" aria-hidden="true">S</span><span class="ch" aria-hidden="true">O</span><span class="ch" aria-hidden="true">N</span><span class="ch sp" aria-hidden="true"> </span><span class="ch" aria-hidden="true">B</span><span class="ch" aria-hidden="true">R</span><span class="ch" aria-hidden="true">O</span><span class="ch" aria-hidden="true">W</span><span class="ch" aria-hidden="true">N</span><span class="ch" aria-hidden="true">E</span><span class="ch" aria-hidden="true">L</span><span class="ch" aria-hidden="true">L</span></span><span class="brand-sub">Senior Art Director @ 72andSunny</span></a>
   <nav class="nav-links">{nav("work", "Work", root)}{nav("playground", "Playground", root + "playground/")}{nav("about", "About", root + "about/")}</nav>
 </header>
 <main>

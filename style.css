@@ -38,20 +38,18 @@ img, video, iframe { display: block; max-width: 100%; }
 }
 .brand-name {
   display: inline-block;
-  font-family: Montserrat, sans-serif;
+  font-family: "Google Sans Flex", Montserrat, sans-serif;
   font-size: 36px;          /* 20% bigger than before */
   font-weight: 700;
+  font-variation-settings: "wght" 700, "wdth" 100;
   letter-spacing: 2px;
   line-height: 1.1;
   white-space: nowrap;
 }
-/* Hovering the name flips it through these faces (see site.js). Each is set at
-   the same size; the name's box keeps its normal width so the nav never jumps. */
-.brand-name[data-face="1"] { font-family: "UnifrakturMaguntia", serif; font-weight: 400; letter-spacing: 0; }
-.brand-name[data-face="2"] { font-family: "Uncial Antiqua", serif; font-weight: 400; letter-spacing: 0; }
-.brand-name[data-face="3"] { font-family: "New Rocker", serif; font-weight: 400; letter-spacing: 0; }
-.brand-name[data-face="4"] { font-family: "Kablammo", sans-serif; font-weight: 400; letter-spacing: 0; }
-.brand-name[data-face="5"] { font-family: "Palette Mosaic", sans-serif; font-weight: 400; letter-spacing: 0; }
+/* Each letter swells (heavier + wider) near the cursor and flashes a colour
+   that fades back to white — see site.js */
+.brand-name .ch { display: inline-block; color: #fff; }
+.brand-name .sp { width: .3em; }
 .brand-sub {
   font-family: "Google Sans Flex", Montserrat, sans-serif;
   font-variation-settings: "wght" 300, "wdth" 100;

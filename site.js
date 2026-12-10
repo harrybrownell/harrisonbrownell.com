@@ -135,28 +135,78 @@ document.addEventListener('click', (e) => {
   pick();
 })();
 
-// ----- Name in the header: flips through display faces while hovered -----
+// ----- Name in the header: letters swell near the cursor and flash a colour -----
 (() => {
   const name = document.querySelector('.brand-name');
-  if (!name || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const FACES = 5;          // matches the data-face rules in style.css
-  const SPEED = 90;         // ms per face
-  // Lock the box to its normal width so wider/narrower faces don't shift the nav
+  if (!name || !matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const chars = [...name.querySelectorAll('.ch:not(.sp)')];
+  const REST = { wght: 700, wdth: 100 }, PEAK = { wght: 1000, wdth: 151 };
+  const RADIUS = 70;        // px around the cursor that feel it
+  const FADE = '2.6s';      // how long a colour takes to fade back to white
+  const level = chars.map(() => 0);      // current swell 0..1 per letter
+  const target = chars.map(() => 0);
+  const hot = chars.map(() => false);
+  // Keep the name's box at its normal width so the nav never moves
   const lock = () => { name.style.width = ''; name.style.width = name.getBoundingClientRect().width + 'px'; };
   if (document.fonts) document.fonts.ready.then(lock); else lock();
   addEventListener('resize', lock);
-  // Load the faces up front so the first hover doesn't flash
-  if (document.fonts) ['UnifrakturMaguntia', 'Uncial Antiqua', 'New Rocker', 'Kablammo', 'Palette Mosaic']
-    .forEach(f => document.fonts.load(`36px "${f}"`, 'HARRISON BROWNELL').catch(() => {}));
-  let timer = 0, i = 0;
-  const start = () => {
-    if (timer) return;
-    timer = setInterval(() => { i = i % FACES + 1; name.dataset.face = i; }, SPEED);
+
+  // Popular Coolors palettes. Each hover picks a new one; every letter you touch
+  // takes the next colour from it. Paste in your own as "hex-hex-hex-hex-hex".
+  const PALETTES = [
+    '264653-2a9d8f-e9c46a-f4a261-e76f51', 'e63946-f1faee-a8dadc-457b9d-1d3557',
+    'ffbe0b-fb5607-ff006e-8338ec-3a86ff', 'cdb4db-ffc8dd-ffafcc-bde0fe-a2d2ff',
+    '606c38-283618-fefae0-dda15e-bc6c25', '8ecae6-219ebc-023047-ffb703-fb8500',
+    '003049-d62828-f77f00-fcbf49-eae2b7', 'ccd5ae-e9edc9-fefae0-faedcd-d4a373',
+    '9b5de5-f15bb5-fee440-00bbf9-00f5d4', 'f72585-7209b7-3a0ca3-4361ee-4cc9f0',
+    'ef476f-ffd166-06d6a0-118ab2-073b4c', '03045e-0077b6-00b4d8-90e0ef-caf0f8',
+    '390099-9e0059-ff0054-ff5400-ffbd00', '70d6ff-ff70a6-ff9770-ffd670-e9ff70',
+    'f94144-f3722c-f8961e-f9c74f-90be6d', '22223b-4a4e69-9a8c98-c9ada7-f2e9e4',
+    '0081a7-00afb9-fdfcdc-fed9b7-f07167', 'fec5bb-fcd5ce-fae1dd-f8edeb-e8e8e4',
+    '5f0f40-9a031e-fb8b24-e36414-0f4c5c', '006d77-83c5be-edf6f9-ffddd2-e29578',
+    'd8f3dc-b7e4c7-95d5b2-74c69d-52b788', '2b2d42-8d99ae-edf2f4-ef233c-d90429',
+    'ff595e-ffca3a-8ac926-1982c4-6a4c93', '43aa8b-577590-f9c74f-f8961e-f94144',
+  ];
+  const lum = (h) => { const n = parseInt(h, 16); return (0.2126 * (n >> 16) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; };
+  let palette = [], pi = 0, lastP = -1;
+  const newPalette = () => {
+    let p; do { p = Math.floor(Math.random() * PALETTES.length); } while (p === lastP && PALETTES.length > 1);
+    lastP = p;
+    palette = PALETTES[p].split('-').filter(h => lum(h) > 0.22).map(h => '#' + h);   // skip colours too dark for black
+    if (!palette.length) palette = ['#ffffff'];
+    pi = Math.floor(Math.random() * palette.length);
   };
-  const stop = () => { clearInterval(timer); timer = 0; i = 0; delete name.dataset.face; };
+  newPalette();
+  const flash = (el) => {
+    el.style.transition = 'none';
+    el.style.color = palette[pi++ % palette.length];
+    void el.offsetWidth;                         // apply the colour instantly...
+    el.style.transition = `color ${FADE} ease-out`;
+    el.style.color = '';                         // ...then fade back to white
+  };
+
+  let raf = 0, px = null;
+  const centres = () => chars.map(c => { const r = c.getBoundingClientRect(); return r.left + r.width / 2; });
+  const frame = () => {
+    raf = 0;
+    const cx = px === null ? null : centres();
+    let moving = false;
+    chars.forEach((c, i) => {
+      target[i] = cx === null ? 0 : Math.max(0, 1 - Math.abs(cx[i] - px) / RADIUS);
+      // flash a new colour each time the cursor arrives at a letter
+      if (target[i] > 0.6 && !hot[i]) { hot[i] = true; flash(c); }
+      if (target[i] < 0.3) hot[i] = false;
+      // swell up quickly, then relax back slowly — about as long as the colour fade
+      level[i] += (target[i] - level[i]) * (target[i] > level[i] ? 0.14 : 0.03);
+      if (Math.abs(target[i] - level[i]) > 0.003) moving = true; else level[i] = target[i];
+      const e = level[i] * level[i] * (3 - 2 * level[i]);   // smoothstep
+      c.style.fontVariationSettings = `"wght" ${(REST.wght + (PEAK.wght - REST.wght) * e).toFixed(0)}, "wdth" ${(REST.wdth + (PEAK.wdth - REST.wdth) * e).toFixed(1)}`;
+    });
+    if (moving) raf = requestAnimationFrame(frame);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
   const brand = name.closest('.brand');
-  brand.addEventListener('mouseenter', start);
-  brand.addEventListener('mouseleave', stop);
-  brand.addEventListener('focus', start);
-  brand.addEventListener('blur', stop);
+  brand.addEventListener('pointerenter', newPalette);
+  brand.addEventListener('pointermove', (e) => { px = e.clientX; go(); });
+  brand.addEventListener('pointerleave', () => { px = null; go(); });
 })();
