@@ -30,7 +30,7 @@ document.addEventListener('click', (e) => {
     if (!rows.length) return;
     const probe = document.createElement('span');
     probe.className = 'row-title';
-    probe.style.cssText = 'position:absolute;visibility:hidden;transition:none;font-variation-settings:"wght" 800,"wdth" 70;font-size:100px';
+    probe.style.cssText = 'position:absolute;visibility:hidden;transition:none;font-variation-settings:"wght" 700,"wdth" 125,"slnt" -10;font-size:100px';
     list.appendChild(probe);
     const phone = innerWidth <= 700;
     const pad = parseFloat(getComputedStyle(list).paddingLeft) * 2 + (phone ? 28 : 48);
@@ -107,7 +107,7 @@ document.addEventListener('click', (e) => {
     const openH = Math.min(innerWidth * 0.4, 220);
     const avail = innerHeight - 24;
     const restRow = (avail - openH) / (rows.length - 1);
-    const size = Math.max(20, Math.min(48, (restRow - 20) / 0.9));
+    const size = Math.max(20, Math.min(48, restRow - 20));
     cap = () => size;
     list.style.setProperty('--open-h', openH.toFixed(0) + 'px');
     fit();

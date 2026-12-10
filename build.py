@@ -171,8 +171,21 @@ PROJECTS = [
   ]),
 ]
 
-# Shorter titles for the List view, where the hovered title gets very large
-LIST_NAMES = {"creamycoconut": "Creamy Coconut", "worldsfastestcan": "World's Fastest Can"}
+# Titles as they appear in the list on the Work page (title case)
+LIST_NAMES = {
+    "dr-pepper-jingle": 'Dr Pepper "Jingle"',
+    "fansville-season-9": "Fansville Season 9",
+    "canada-dry-dry-time-is-my-time": "Dry Time Is My Time",
+    "fansville8": "Fansville Season 8",
+    "dr-pepper-social": "Dr Pepper Social",
+    "fansville7": "Fansville Season 7",
+    "fansville": "Fansville Season 6",
+    "motiongraphics": "Motion Graphics",
+    "soundsofsucculence": "Sounds of Succulence",
+    "creamycoconut": "Creamy Coconut",
+    "fanicures": "Fanicures",
+    "worldsfastestcan": "World's Fastest Can",
+}
 
 # Shown in the List view on the Work page: (client, discipline[, clip])
 # The optional third item is a wide clip that plays behind the title on hover,
@@ -180,15 +193,15 @@ LIST_NAMES = {"creamycoconut": "Creamy Coconut", "worldsfastestcan": "World's Fa
 META = {
     "dr-pepper-jingle": ("Dr Pepper", "Social / Broadcast"),
     "fansville-season-9": ("Dr Pepper", "Broadcast"),
-    "canada-dry-dry-time-is-my-time": ("Canada Dry", "Broadcast"),
-    "fansville8": ("Dr Pepper", "Broadcast"),
+    "canada-dry-dry-time-is-my-time": ("Canada Dry", "Broadcast", "assets/list/drytime.mp4"),
+    "fansville8": ("Dr Pepper", "Broadcast", "assets/list/fansville8.mp4"),
     "dr-pepper-social": ("Dr Pepper", "Social"),
-    "fansville7": ("Dr Pepper", "Broadcast"),
-    "fansville": ("Dr Pepper", "Broadcast"),
+    "fansville7": ("Dr Pepper", "Broadcast", "assets/list/fansville7.mp4"),
+    "fansville": ("Dr Pepper", "Broadcast", "assets/list/fansville6.mp4"),
     "motiongraphics": ("Personal", "3D / Motion"),
     "soundsofsucculence": ("Dr Pepper", "Product / Music"),
     "creamycoconut": ("Dr Pepper", "Social"),
-    "fanicures": ("Dr Pepper", "Product / Experiential"),
+    "fanicures": ("Dr Pepper", "Product / Experiential", "assets/list/fanicures.mp4"),
     "worldsfastestcan": ("Dr Pepper", "Experiential / NASCAR"),
 }
 
@@ -208,7 +221,7 @@ def page(title, body, root, active, desc="Advertising Art Director based in Los 
 <meta property="og:image" content="{CDN}67ae58df7c6cb8b3ebc972f4_OPEN%20GRAPH%20iamge.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght@25..151,1..1000&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:slnt,wdth,wght@-10..0,25..151,1..1000&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
@@ -271,7 +284,7 @@ def build():
         media = META.get(p["slug"], ("", "", None))[2] if len(META.get(p["slug"], ())) > 2 else None
         src = media or (CDN + p["tile_img"])
         if src.endswith((".mp4", ".webm")):
-            layer = f'<video src="{src}" muted loop playsinline preload="metadata"></video>'
+            layer = f'<video src="{src}" muted loop playsinline preload="auto"></video>'
         else:
             layer = f'<img src="{src}" alt="" loading="lazy">'
         rows.append(f'''  <a class="row" href="work/{p["slug"]}/">

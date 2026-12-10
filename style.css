@@ -183,9 +183,9 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
 
 /* ---------- List view: variable type that swells on hover ----------
    Google Sans Flex has a weight axis (1–1000) and a width axis (25–151%).
-   Resting rows are hairline + condensed + dim; the hovered row animates to
-   heavier + wider + white, grows a little taller and plays its clip behind
-   the title. Titles always stay on one line. */
+   Resting rows: weight 300, width 100, upright, dim. The open row animates to
+   weight 700, width 125, full 10° slant, 30% bigger and white, grows a little
+   taller and plays its clip behind the title. Titles stay on one line. */
 .list {
   max-width: var(--max);
   margin: 12px auto 0;
@@ -200,7 +200,7 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
   gap: 24px;
   /* min-height (not the text) sets every row's height, so one row growing and
      another shrinking always cancel out and the list never changes height */
-  min-height: calc(var(--rest-size) * .9 + 28px);
+  min-height: calc(var(--rest-size) * 1 + 28px);
   padding: 14px 0;
   border-bottom: 1px solid #1a1a1a;
   overflow: hidden;
@@ -215,11 +215,10 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
   white-space: nowrap;
   font-family: "Google Sans Flex", Montserrat, sans-serif;
   font-size: var(--rest-size);
-  line-height: .9;
-  text-transform: uppercase;
-  font-weight: 130;
-  font-stretch: 25%;
-  font-variation-settings: "wght" 130, "wdth" 25;
+  line-height: 1;
+  font-weight: 300;
+  font-stretch: 100%;
+  font-variation-settings: "wght" 300, "wdth" 100, "slnt" 0;
   transition: font-size 1.4s cubic-bezier(.2,.8,.2,1), font-variation-settings 1.4s cubic-bezier(.2,.8,.2,1);
 }
 .row-meta {
@@ -264,7 +263,7 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
 }
 .row.is-active .row-title {
   font-size: calc(var(--rest-size) * 1.3);
-  font-variation-settings: "wght" 800, "wdth" 70;
+  font-variation-settings: "wght" 700, "wdth" 125, "slnt" -10;
 }
 .row.is-active .row-meta { color: #fff; }
 .row.is-active .row-media { opacity: 1; transform: scale(1); }
@@ -272,7 +271,7 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
 @media (max-width: 700px) {
   .list { --rest-size: clamp(30px, 10vw, 56px); }
   .row-meta { display: none; }
-  .row { padding: 10px 0; min-height: calc(var(--rest-size) * .9 + 20px); }
+  .row { padding: 10px 0; min-height: calc(var(--rest-size) * 1 + 20px); }
   .row.is-active { min-height: var(--open-h, 40vw); padding: 12px 14px; }
 }
 /* Phones: the list pins while scrolling steps through it (see site.js) */
