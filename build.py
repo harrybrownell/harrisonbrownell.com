@@ -189,16 +189,16 @@ LIST_NAMES = {
 
 # Shown in the List view on the Work page: (client, discipline[, clip])
 # The optional third item is a wide clip that plays behind the title on hover,
-# e.g. "assets/list/jingle.mp4". Without it, the project's grid GIF is used.
+# e.g. "assets/list/jingle-can.mp4". Without it, the project's grid GIF is used.
 META = {
-    "dr-pepper-jingle": ("Dr Pepper", "Social / Broadcast"),
-    "fansville-season-9": ("Dr Pepper", "Broadcast"),
+    "dr-pepper-jingle": ("Dr Pepper", "Social / Broadcast", "assets/list/jingle-can.mp4"),
+    "fansville-season-9": ("Dr Pepper", "Broadcast", "assets/list/fansville9.mp4"),
     "canada-dry-dry-time-is-my-time": ("Canada Dry", "Broadcast", "assets/list/drytime.mp4"),
     "fansville8": ("Dr Pepper", "Broadcast", "assets/list/fansville8.mp4"),
     "dr-pepper-social": ("Dr Pepper", "Social"),
     "fansville7": ("Dr Pepper", "Broadcast", "assets/list/fansville7.mp4"),
     "fansville": ("Dr Pepper", "Broadcast", "assets/list/fansville6.mp4"),
-    "motiongraphics": ("Personal", "3D / Motion"),
+    "motiongraphics": ("Personal", "3D / Motion", "assets/list/mograph.mp4"),
     "soundsofsucculence": ("Dr Pepper", "Product / Music"),
     "creamycoconut": ("Dr Pepper", "Social"),
     "fanicures": ("Dr Pepper", "Product / Experiential", "assets/list/fanicures.mp4"),

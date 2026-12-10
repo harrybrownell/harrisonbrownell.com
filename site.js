@@ -49,10 +49,14 @@ document.addEventListener('click', (e) => {
   addEventListener('resize', fit);
 
   // Clips: play while the row is open, pause otherwise
+  // Clips keep playing while they fade out, and pause once they're invisible
+  const FADE_MS = 1300; // a touch longer than the .row-media opacity fade
   const play = (row, on) => {
     const v = row.querySelector('video');
     if (!v) return;
-    if (on) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
+    clearTimeout(v._pauseTimer);
+    if (on) { const p = v.play(); if (p) p.catch(() => {}); }
+    else v._pauseTimer = setTimeout(() => { if (!row.classList.contains('is-active')) v.pause(); }, FADE_MS);
   };
   let current = null;
   const activate = (row) => {
