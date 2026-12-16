@@ -193,7 +193,7 @@ def page(title, body, root, active, desc="Advertising Art Director based in Los 
 <body{f' class="{body_class}"' if body_class else ""}>
 <header class="nav">
   <a href="{root}" class="brand"><span class="brand-name" aria-label="Harrison Brownell"><span class="ch" aria-hidden="true">H</span><span class="ch" aria-hidden="true">A</span><span class="ch" aria-hidden="true">R</span><span class="ch" aria-hidden="true">R</span><span class="ch" aria-hidden="true">I</span><span class="ch" aria-hidden="true">S</span><span class="ch" aria-hidden="true">O</span><span class="ch" aria-hidden="true">N</span><span class="ch sp" aria-hidden="true"> </span><span class="ch" aria-hidden="true">B</span><span class="ch" aria-hidden="true">R</span><span class="ch" aria-hidden="true">O</span><span class="ch" aria-hidden="true">W</span><span class="ch" aria-hidden="true">N</span><span class="ch" aria-hidden="true">E</span><span class="ch" aria-hidden="true">L</span><span class="ch" aria-hidden="true">L</span></span><span class="brand-sub">Senior Art Director @ 72andSunny</span></a>
-  <nav class="nav-links">{nav("work", "Work", root)}{nav("playground", "Playground", root + "playground/")}{nav("about", "About", root + "about/")}</nav>
+  <nav class="nav-links">{nav("work", "Work", root)}{nav("playground", "Rip a Pack", root + "playground/")}{nav("about", "About", root + "about/")}</nav>
 </header>
 <main>
 {body}
@@ -363,15 +363,33 @@ def build():
   <div class="lb-foot"><span class="lb-cap"></span><span class="lb-count"></span></div>
 </div>
 <script type="application/json" id="pg-data">{items}</script>"""
+    # Playground is now a pack of "Harrison's Art" cards (art in assets/cards/, list in
+    # cards.json, behaviour in cards.js). The draggable wall above is kept in case it comes back.
+    cards = json.load(open(os.path.join(SRC_DIR, "cards.json"), encoding="utf-8"))
+    # Card text (name, HP, moves...) lives in cards_meta.json, keyed by image file
+    meta_path = os.path.join(SRC_DIR, "cards_meta.json")
+    meta = json.load(open(meta_path, encoding="utf-8")) if os.path.exists(meta_path) else {}
+    pack = json.dumps({"back": "../assets/cards/_back.webp", "total": len(cards),
+                       "cards": [dict(meta.get(c, {}), src="../assets/cards/" + c, no=i + 1) for i, c in enumerate(cards)]},
+                      ensure_ascii=False).replace("</", "<\\/")
+    play = f"""<section class="tcg" aria-label="Playground: a pack of 10 random cards from my 3D and motion work">
+  <h1 class="sr-only">Playground</h1>
+  <div class="tcg-stage"><div class="tcg-tilt"><div class="tcg-ring"></div></div></div>
+  <p class="tcg-hint" aria-live="polite"></p>
+  <p class="tcg-about">Check out some of my 3D art. I used to make something new every day but then I started working in advertising and don't have time.</p>
+  <div class="tcg-grid" hidden></div>
+  <button class="tcg-again" type="button" hidden>Rip Another <span aria-hidden="true">↻</span></button>
+</section>
+<script type="application/json" id="tcg-data">{pack}</script>"""
     write("playground/index.html", page("Playground | Harrison Brownell", play, "../", "playground",
           desc="3D, motion and other experiments by Harrison Brownell.",
-          extra_js='\n<script src="../playground.js" defer></script>', body_class="is-playground"))
+          extra_js='\n<script src="../cards.js" defer></script>', body_class="is-playground"))
     if not PREVIEW:
         # GitHub manages the CNAME file once a custom domain is set in Settings > Pages.
         write(".nojekyll", "")
     else:
         import shutil
-        for f in ("style.css", "site.js", "playground.js"):
+        for f in ("style.css", "site.js", "playground.js", "cards.js"):
             shutil.copy(os.path.join(HERE if os.path.exists(os.path.join(HERE, f)) else os.path.join(HERE, "site"), f), os.path.join(OUT, f))
 
 def localize(s, rel):

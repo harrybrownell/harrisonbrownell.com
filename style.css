@@ -612,3 +612,231 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
   .lb button { width: 40px; height: 40px; }
   .pg-intro { left: 12px; right: 12px; bottom: 12px; }
 }
+
+/* ---------- Playground: rip open a pack of "Harrison's Art" cards (see cards.js) ---------- */
+.tcg {
+  --cw: min(270px, calc((100svh - 300px) / 1.62), 58vw);  /* card width */
+  --gw: min(190px, 16vw, calc((100svh - 330px) / 1.5));  /* card width in the row of 5 */
+  --navy: #0a1c44;
+  position: relative;
+  min-height: calc(100svh - 120px);
+  user-select: none; -webkit-user-select: none;
+}
+.tcg-stage { position: absolute; inset: 0 0 106px; perspective: 1500px; transition: opacity .5s; touch-action: none; }
+.tcg-stage.is-gone { opacity: 0; pointer-events: none; }
+.tcg-ring { position: absolute; inset: 0; transform-style: preserve-3d; z-index: 1; }
+
+/* Shared holo: .hx is the hover target, .hx-t tilts toward the cursor */
+.hx-t {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  position: absolute; inset: 0;
+  transform: rotateY(var(--rx)) rotateX(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.3,.7,.2,1);
+}
+.hx.is-live .hx-t { transition: transform .12s linear; }
+.holo, .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.holo {
+  background:
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0) 0 3px, rgba(255,255,255,.08) 3px 5px),
+    linear-gradient(115deg, #ff5a5a 0%, #ffd54a 16%, #6dff8a 32%, #4ad7ff 48%, #8a6bff 64%, #ff6bd6 80%, #ff5a5a 100%);
+  background-size: 100% 100%, 300% 300%;
+  background-position: 0 0, var(--mx) var(--my);
+  mix-blend-mode: color-dodge;
+  filter: brightness(.65) contrast(1.4) saturate(1.3);
+}
+.glare { background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.6), rgba(255,255,255,.12) 30%, rgba(0,0,0,.25) 75%); mix-blend-mode: overlay; }
+.hx.is-live .holo { opacity: .7; }
+.hx.is-live .glare { opacity: 1; }
+
+/* Cards */
+.tc {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--cw); height: calc(var(--cw) * 1.5);
+  margin: calc(var(--cw) * -.75) 0 0 calc(var(--cw) / -2);
+  transform-style: preserve-3d;
+  transition: transform .7s cubic-bezier(.3,.7,.2,1);
+}
+.tc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.4,0,.2,1); }
+.tc.is-down .tc-in { transform: rotateY(180deg); }
+.tc-face {
+  position: absolute; inset: 0;
+  border-radius: 4.6% / 3.1%; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55);
+}
+.tc-back { transform: rotateY(180deg); }
+.tc-face > img, .gc-face > img, .tc-face > video, .gc-face > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tc-front, .gc-face { background: var(--navy); padding: 3.4%; }
+.tc-front > img, .gc-face > img, .tc-front > video, .gc-face > video { border-radius: 3% / 2%; }
+.tcg.is-reveal .tc.is-top { cursor: grab; }
+.tcg.is-reveal .tc.is-top.is-dragging { cursor: grabbing; }
+
+/* The pack */
+.pack {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  --pw: calc(var(--cw) * 1.1); --ph: calc(var(--pw) * 1.507);
+  width: var(--pw); height: var(--ph);
+  margin: calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2);
+  cursor: ew-resize; touch-action: none;
+  perspective: 1200px;
+  transition: transform .9s cubic-bezier(.5,0,.75,.3), opacity .7s .2s;
+  animation: tcg-bob 3.4s ease-in-out infinite;
+}
+.pack.is-gone { display: none; }
+.pack.is-open { animation: none; transform: translateY(95%); opacity: 0; pointer-events: none; }
+@keyframes tcg-bob { 50% { translate: 0 -10px; } }
+.pack-body, .pack-top {
+  position: absolute; inset: 0;
+  background: url("assets/cards/_pack.webp") center / 100% 100% no-repeat, #111;
+  filter: drop-shadow(0 22px 40px rgba(0,0,0,.6));
+}
+.pack-body::before, .pack-top::before {   /* foil wrapper sheen */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,.22) 42%, rgba(255,255,255,0) 60%),
+              linear-gradient(to bottom, rgba(255,255,255,.1), rgba(0,0,0,.2));
+}
+.pack-top { transition: transform .25s ease-out, opacity .3s; }
+.pack-top.is-torn { transition: transform .8s cubic-bezier(.2,.7,.3,1), opacity .8s .1s; opacity: 0; }
+.pack-tear { position: absolute; left: 0; right: 0; top: 5%; height: 0; border-top: 1.5px dashed rgba(255,255,255,.55); pointer-events: none; }
+.pack-tear i {
+  position: absolute; top: -2px; height: 3px; width: 0;
+  background: #fff; border-radius: 3px;
+  box-shadow: 0 0 10px 3px #fff, 0 0 30px 8px rgba(255,240,180,.8);
+}
+.tcg-flash {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 45%), #fff 0%, rgba(255,255,255,.95) 25%, rgba(255,244,200,.6) 50%, rgba(255,255,255,0) 80%);
+}
+
+.tcg-hint {
+  position: absolute; left: 0; right: 0; bottom: 68px;
+  text-align: center; margin: 0;
+  font-size: 13px; letter-spacing: .02em; color: var(--muted);
+}
+.tcg-about {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  /* just under the pack: the stage's centre plus half the pack's height */
+  top: calc((100% - 106px) / 2 + var(--cw) * 1.1 * 1.507 / 2 + 18px);
+  width: min(46ch, calc(100% - 40px)); margin: 0;
+  text-align: center; font-size: 13px; line-height: 1.5; color: #bdbdbd;
+}
+@media (max-width: 700px) { .tcg-about { font-size: 12px; } }
+/* Only shown while the pack is sealed: fades out the moment it's ripped */
+.tcg-about { transition: opacity .4s ease; }
+.tcg:not(.is-pack) .tcg-about { opacity: 0; pointer-events: none; }
+/* Floats up and down in step with the sealed pack */
+.tcg.is-pack .tcg-about { animation: tcg-bob 3.4s ease-in-out infinite; }
+
+/* The row of 5 */
+.tcg-grid {
+  position: absolute; inset: 0 0 110px;
+  display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 28px); justify-content: center; align-content: center;
+}
+.tcg-grid[hidden] { display: none; }
+.gc { position: relative; width: var(--gw); height: calc(var(--gw) * 1.5); perspective: 900px; animation: tcg-in .6s cubic-bezier(.3,.7,.2,1) both; }
+@keyframes tcg-in { from { opacity: 0; transform: translateY(30px) scale(.9); } }
+.gc .hx-t { border-radius: 4.6% / 3.1%; box-shadow: 0 12px 30px rgba(0,0,0,.5); transition: transform .6s cubic-bezier(.3,.7,.2,1), box-shadow .4s; }
+.gc.is-live .hx-t { box-shadow: 0 20px 45px rgba(0,0,0,.6); }
+.gc-face { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+
+.tcg-again {
+  position: fixed; right: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 36px); z-index: 5;
+  font: 600 14px/1 Montserrat, system-ui, sans-serif; color: #000; background: #fff;
+  border: 0; border-radius: 999px; padding: 14px 22px; cursor: pointer;
+  animation: tcg-in .5s .7s both; transition: transform .2s;
+}
+.tcg-again:hover { transform: scale(1.05); }
+.tcg-again[hidden] { display: none; }
+
+@media (max-width: 700px) {
+  .tcg { --gw: min(140px, 28vw); }
+}
+@media (prefers-reduced-motion: reduce) { .pack, .tcg.is-pack .tcg-about { animation: none; } }
+/* Lift the hovered top card clear of the deck behind it so the tilt never cuts into the next card */
+.tc .hx-t { transform: translateZ(var(--lift, 0px)) scale(var(--ls, 1)) rotateY(var(--rx)) rotateX(var(--ry)); }
+.tc.is-live { --lift: 95px; --ls: 1.04; }   /* with the lift's perspective growth, the hovered card ends up about 10% bigger */
+.gc.is-live { z-index: 2; }
+.gc.is-live .hx-t { transform: scale(1.1) rotateY(var(--rx)) rotateX(var(--ry)); }
+
+.tcg img { -webkit-user-drag: none; user-drag: none; }
+/* "Click and drag to rip open" cue above the pack, with a dot sweeping along the tear line */
+.pack-cue {
+  position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%);
+  white-space: nowrap; pointer-events: none;
+  font: 600 12px/1 Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #fff;
+  transition: opacity .3s;
+}
+.pack-cue span::after { content: " \2192"; display: inline-block; animation: tcg-nudge 1.6s ease-in-out infinite; }
+@keyframes tcg-nudge { 50% { transform: translateX(5px); } }
+.pack-tear::after {   /* a dot sweeping along the tear line until you start dragging */
+  content: ""; position: absolute; top: -5px; left: 0;
+  width: 9px; height: 9px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 12px 4px rgba(255,255,255,.8);
+  animation: tcg-sweep 2.2s cubic-bezier(.5,0,.3,1) infinite;
+}
+@keyframes tcg-sweep { 0% { left: 0; opacity: 0; } 15%, 75% { opacity: 1; } 100% { left: calc(100% - 9px); opacity: 0; } }
+.pack.is-tearing .pack-tear::after, .pack.is-open .pack-tear::after { display: none; }
+.pack.is-tearing .pack-cue, .pack.is-open .pack-cue { opacity: 0; }
+
+/* ---------- Card front overlay: name, HP, two moves, stats (trading-card style) ---------- */
+.tc-front, .gc-face { container-type: inline-size; }   /* both are already absolutely placed */
+.ov {
+  position: absolute; inset: 3.4cqw;   /* matches the frame's padding, which is a % of the width */
+  border-radius: 3% / 2%; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  color: #fff; font-family: "Google Sans Flex", Montserrat, sans-serif;
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  pointer-events: none;
+}
+.ov-top { padding: 4cqw 4.5cqw 9cqw; background: linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.35) 60%, rgba(0,0,0,0)); }
+.ov-stage {
+  display: inline-block; font-size: 2.6cqw; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  padding: .5cqw 2.2cqw; border-radius: 9cqw; background: rgba(255,255,255,.88); color: #111; text-shadow: none;
+}
+.ov-head { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; margin-top: 1.2cqw; }
+.ov-name { font-size: 7.6cqw; font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variation-settings: "wdth" 88; }
+.ov-hp { display: inline-flex; align-items: center; gap: .8cqw; font-size: 7.4cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
+.ov-hp small { font-size: 2.6cqw; font-weight: 800; align-self: flex-end; margin-bottom: .9cqw; }
+.ov-hp .ov-ic { width: 6.4cqw; height: 6.4cqw; margin-left: .6cqw; }
+.ov-sub { display: block; margin-top: 1.4cqw; font-size: 2.9cqw; font-style: italic; opacity: .9; }
+.ov-bottom { padding: 14cqw 4.5cqw 3cqw; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55) 22%, rgba(0,0,0,.78)); }
+.ov-move + .ov-move { margin-top: 2.6cqw; }
+.ov-mh { display: flex; align-items: center; gap: .8cqw; }
+.ov-mh b { flex: 1; font-size: 5.2cqw; font-weight: 800; line-height: 1.05; margin-left: 1.4cqw; }
+.ov-mh span { font-size: 5.6cqw; font-weight: 800; }
+.ov-move p { margin: .8cqw 0 0; font-size: 3.1cqw; line-height: 1.3; opacity: .92; }
+.ov-ic { display: inline-grid; place-items: center; width: 4.8cqw; height: 4.8cqw; border-radius: 50%; flex: none; box-shadow: 0 0 0 .35cqw rgba(255,255,255,.85); }
+.ov-ic svg { width: 64%; height: 64%; fill: rgba(0,0,0,.72); }
+.t-Glass.ov-ic { background: #4ad7ff; }  .t-Chrome.ov-ic { background: #d2d6e0; }
+.t-Clay.ov-ic { background: #ff7a45; }   .t-Light.ov-ic { background: #ffd23f; }
+.t-Space.ov-ic { background: #b59cff; }  .t-Nature.ov-ic { background: #5fd068; }
+.t-Drip.ov-ic { background: #b06bff; }
+.ov-stats {
+  display: flex; justify-content: space-between; gap: 2cqw; margin-top: 3cqw; padding-top: 1.6cqw;
+  border-top: .3cqw solid rgba(255,255,255,.45); font-size: 2.3cqw; letter-spacing: .02em; opacity: .9;
+}
+.ov-stats em { font-style: normal; font-weight: 700; margin-left: .6cqw; }
+.ov-dots { letter-spacing: .3em; }
+.ov-foot { display: flex; justify-content: space-between; margin-top: 1.6cqw; font-size: 2.2cqw; font-style: italic; opacity: .75; }
+
+/* ---------- Window-frame parallax: the art is bigger than its window and slides opposite the cursor ---------- */
+.art {
+  position: absolute; inset: 3.4cqw;            /* same window as the overlay */
+  border-radius: 3% / 2%; overflow: hidden;
+  background: #000;
+}
+.art::after {   /* a soft inner shadow so the frame reads as having depth */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 2.2cqw rgba(0,0,0,.55);
+}
+.tc-face .art > img, .tc-face .art > video, .gc-face .art > img, .gc-face .art > video {
+  position: absolute; display: block;
+  width: 116%; max-width: none; height: 108%; left: -8%; top: -4%;   /* the file has ~8% extra each side and ~4% top and bottom */
+  object-fit: cover; border-radius: 0;
+  transform: translate(calc(var(--sx, 0) * -6.5%), calc(var(--sy, 0) * -3.4%));
+  transition: transform .6s cubic-bezier(.3,.7,.2,1);
+}
+.hx.is-live .art > img, .hx.is-live .art > video { transition: transform .12s linear; }
+/* Only the top card of the deck takes the cursor (3D hit-testing can otherwise land on a card underneath) */
+.tc:not(.is-top) { pointer-events: none; }
