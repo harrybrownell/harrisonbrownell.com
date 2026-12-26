@@ -301,9 +301,32 @@ figure.single img { margin: 0 auto; max-height: 90vh; width: auto; border-radius
   .row { padding: 10px 0; min-height: calc(var(--rest-size) * 1 + 20px); }
   .row.is-active { min-height: var(--open-h, 40vw); padding: 12px 14px; }
 }
-/* Phones: the list pins while scrolling steps through it (see site.js) */
+/* Phones: the list pins and fills the screen while scrolling steps through it (see site.js) */
 .list-wrap { position: relative; }
-.list.is-pinned { position: sticky; top: 12px; }
+.list.is-pinned { position: sticky; top: 12px; padding-bottom: 0; padding-right: 28px; }
+.list.is-pinned .row { min-height: var(--row-h, 60px); padding-top: 0; padding-bottom: 0; transition-duration: .9s; }
+.list.is-pinned .row.is-active { min-height: var(--open-h, 40vw); padding: 0 14px; }
+.list.is-pinned .row-title { transition-duration: .9s; }
+.list-rail {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  pointer-events: none;
+}
+.list-rail i { width: 4px; height: 4px; border-radius: 4px; background: #444; transition: height .4s cubic-bezier(.2,.8,.2,1), background .4s; }
+.list-rail i.on { height: 18px; background: #fff; }
+.scroll-cue {
+  position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 6;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font: 600 10px/1 Montserrat, sans-serif; letter-spacing: .25em; text-transform: uppercase; color: #fff;
+  padding: 10px 14px 8px; border-radius: 999px; background: rgba(0,0,0,.55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  pointer-events: none; transition: opacity .4s, transform .4s;
+}
+.scroll-cue b { width: 9px; height: 9px; border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(45deg); animation: cue-bob 1.4s ease-in-out infinite; }
+@keyframes cue-bob { 50% { transform: translateY(4px) rotate(45deg); } }
+.scroll-cue.is-gone { opacity: 0; transform: translate(-50%, 10px); }
+@media (prefers-reduced-motion: reduce) { .scroll-cue b { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   .row, .row-title, .row-media, .row-meta { transition: none; }
 }

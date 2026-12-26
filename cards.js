@@ -13,6 +13,7 @@
   const grid = root.querySelector('.tcg-grid');
   const again = root.querySelector('.tcg-again');
   const N = 5;
+  const touch = matchMedia('(hover: none)').matches;   // phones and tablets: talk about swiping, not dragging
   const RIP_AT = 0.7;                        // how far across the pack you drag to tear it
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise(r => setTimeout(r, calm ? Math.min(ms, 60) : ms));
@@ -93,7 +94,7 @@
   // ---- the pack ----
   const pack = document.createElement('div');
   pack.className = 'pack hx';
-  pack.innerHTML = '<div class="pack-cue" aria-hidden="true"><span>Click and drag to rip open</span></div><div class="hx-t"><div class="pack-body"><div class="holo"></div><div class="glare"></div></div>' +
+  pack.innerHTML = `<div class="pack-cue" aria-hidden="true"><span>${touch ? 'Swipe across to rip open' : 'Click and drag to rip open'}</span></div><div class="hx-t"><div class="pack-body"><div class="holo"></div><div class="glare"></div></div>` +
                    '<div class="pack-top"><div class="holo"></div></div><div class="pack-tear"><i></i></div></div>';
   stage.appendChild(pack);
   const flash = document.createElement('div');
@@ -162,7 +163,7 @@
     seen = 0;
     markTop();
     setPhase('reveal');
-    hint.textContent = `1 / ${N} · Tap or drag the card aside`;
+    hint.textContent = `1 / ${N} · ${touch ? 'Tap or swipe' : 'Tap or drag'} the card aside`;
   };
 
   const resetPack = () => {
@@ -170,7 +171,7 @@
     top.classList.remove('is-torn');
     top.style.transform = ''; top.style.transition = '';
     tear.style.width = '0';
-    hint.textContent = 'Drag across the pack to rip it open';
+    hint.textContent = touch ? 'Swipe across the pack to rip it open' : 'Drag across the pack to rip it open';
   };
 
   // ---- the cards ----

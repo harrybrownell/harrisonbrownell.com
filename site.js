@@ -148,20 +148,36 @@ document.addEventListener('click', (e) => {
   // then the page carries on to the footer. Tapping any row, open or not, goes
   // straight to that project.
   if (!matchMedia('(hover: none)').matches) return;
-  const STEP = 80; // px of scrolling per project
+  const STEP = 90; // px of scrolling per project
   const wrap = document.createElement('div');
   wrap.className = 'list-wrap';
   list.before(wrap);
   wrap.appendChild(list);
   list.classList.add('is-pinned');
+  // A rail of dots down the right edge shows where you are in the list
+  const rail = document.createElement('div');
+  rail.className = 'list-rail';
+  rail.setAttribute('aria-hidden', 'true');
+  rail.innerHTML = rows.map(() => '<i></i>').join('');
+  list.appendChild(rail);
+  const dots = [...rail.children];
+  // ...and a "Scroll" cue at the bottom of the first screen until you start
+  const cue = document.createElement('div');
+  cue.className = 'scroll-cue';
+  cue.setAttribute('aria-hidden', 'true');
+  cue.innerHTML = '<span>Scroll</span><b></b>';
+  document.body.appendChild(cue);
+
   const layout = () => {
-    // Shrink the resting rows so every row plus the open one fits on screen
-    const openH = Math.min(innerWidth * 0.4, 220);
-    const avail = innerHeight - 24;
-    const restRow = (avail - openH) / (rows.length - 1);
-    const size = Math.max(20, Math.min(48, restRow - 20));
+    // The pinned list fills the whole screen: the open row takes about a third,
+    // the others share the rest, and the type is sized to the rows
+    const avail = (window.visualViewport ? visualViewport.height : innerHeight) - 24;
+    const openH = Math.round(Math.max(170, Math.min(avail * 0.34, innerWidth * 0.9)));
+    const restRow = Math.floor((avail - openH) / (rows.length - 1)) - 1;   // 1px for each row's line
+    const size = Math.max(22, Math.min(64, restRow * 0.52));
     cap = () => size;
-    list.style.setProperty('--open-h', openH.toFixed(0) + 'px');
+    list.style.setProperty('--open-h', openH + 'px');
+    list.style.setProperty('--row-h', restRow + 'px');
     fit();
     wrap.style.height = (list.offsetHeight + STEP * (rows.length - 1)) + 'px';
   };
@@ -172,8 +188,12 @@ document.addEventListener('click', (e) => {
     const p = Math.min(1, Math.max(0, (scrollY - start) / (STEP * (rows.length - 1))));
     const f = p * (rows.length - 1) + 0.5;
     const c = current ? rows.indexOf(current) : -1;
-    if (c >= 0 && f > c - 0.15 && f < c + 1.15) return; // a little stickiness
-    activate(rows[Math.max(0, Math.min(rows.length - 1, Math.floor(f)))]);
+    cue.classList.toggle('is-gone', scrollY > 24);
+    if (!(c >= 0 && f > c - 0.15 && f < c + 1.15)) {               // a little stickiness
+      activate(rows[Math.max(0, Math.min(rows.length - 1, Math.floor(f)))]);
+    }
+    const now = rows.indexOf(current);
+    dots.forEach((d, i) => d.classList.toggle('on', i === now));
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }, { passive: true });
   addEventListener('resize', () => { layout(); pick(); });
